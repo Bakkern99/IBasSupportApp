@@ -1,0 +1,78 @@
+@page "/create-support"
+@using IBasSupportApp.Models
+@using IBasSupportApp.Services
+@inject CosmosDbService CosmosService
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PageTitle>Opret Support Henvendelse</PageTitle>
+
+<h3>Opret Support Henvendelse</h3>
+
+<EditForm Model="@supportMessage" OnValidSubmit="HandleSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label class="form-label">Navn:</label>
+        <InputText class="form-control" @bind-Value="supportMessage.name" />
+        <ValidationMessage For="@(() => supportMessage.name)" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Email:</label>
+        <InputText class="form-control" @bind-Value="supportMessage.email" />
+        <ValidationMessage For="@(() => supportMessage.email)" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Telefon:</label>
+        <InputText class="form-control" @bind-Value="supportMessage.phone" />
+        <ValidationMessage For="@(() => supportMessage.phone)" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Kategori:</label>
+        <InputSelect class="form-control" @bind-Value="supportMessage.category">
+            <option value="">Vælg kategori...</option>
+            <option value="teknisk">Teknisk</option>
+            <option value="reservedele">Reservedele</option>
+            <option value="forhandler">Forhandler</option>
+            <option value="katalog">Katalog</option>
+            <option value="forslag">Forslag</option>
+        </InputSelect>
+        <ValidationMessage For="@(() => supportMessage.category)" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Beskrivelse:</label>
+        <InputTextArea class="form-control" rows="5" @bind-Value="supportMessage.description" />
+        <ValidationMessage For="@(() => supportMessage.description)" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Opret henvendelse</button>
+</EditForm>
+
+@if (isSubmitted)
+{
+    <div class="alert alert-success mt-3">
+        Henvendelsen er oprettet! 
+    </div>
+}
+
+@code {
+    private SupportMessage supportMessage = new();
+    private bool isSubmitted = false;
+
+    private async Task HandleSubmit()
+    {
+        await CosmosService.AddSupportMessageAsync(supportMessage);
+        isSubmitted = true;
+        supportMessage = new(); // Reset form
+        StateHasChanged();
+        
+        // Naviger til liste efter 2 sekunder
+        await Task.Delay(2000);
+        Navigation.NavigateTo("/support-list");
+    }
+}
